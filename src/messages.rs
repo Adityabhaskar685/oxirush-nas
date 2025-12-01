@@ -1961,6 +1961,46 @@ pub struct NasDeregistrationRequestToUe {
     pub forbidden_tai_for_the_list_of_fgs_forbidden_tracking_areas_forregional_provision_of_service: Option<NasFGsTrackingAreaIdentityList>,
 }
 
+/// DEREGISTRATION ACCEPT FROM UE Message
+#[derive(Debug, Clone, PartialEq)]
+pub struct NasDeregistrationAcceptFromUe {}
+
+impl NasDeregistrationAcceptFromUe {
+    pub fn new() -> Self { Self {} }
+}
+
+impl Encode for NasDeregistrationAcceptFromUe {
+    fn encode(&self, _buffer: &mut BytesMut) -> Result<()> {
+        Ok(())
+    }
+}
+
+impl Decode for NasDeregistrationAcceptFromUe {
+    fn decode(_buffer: &mut Bytes) -> Result<Self> {
+        Ok(Self::new())
+    }
+}
+
+/// DEREGISTRATION ACCEPT TO UE Message
+#[derive(Debug, Clone, PartialEq)]
+pub struct NasDeregistrationAcceptToUe {}
+
+impl NasDeregistrationAcceptToUe {
+    pub fn new() -> Self { Self {} }
+}
+
+impl Encode for NasDeregistrationAcceptToUe {
+    fn encode(&self, _buffer: &mut BytesMut) -> Result<()> {
+        Ok(())
+    }
+}
+
+impl Decode for NasDeregistrationAcceptToUe {
+    fn decode(_buffer: &mut Bytes) -> Result<Self> {
+        Ok(Self::new())
+    }
+}
+
 impl NasDeregistrationRequestToUe {
     pub fn new(
         de_registration_type: NasDeRegistrationType,
@@ -2923,6 +2963,32 @@ impl NasConfigurationUpdateCommand {
     pub fn set_priority_indicator(mut self, value: NasPriorityIndicator) -> Self {
         self.priority_indicator = Some(value);
         self
+    }
+}
+
+/// CONFIGURATION UPDATE COMPLETE Message
+#[derive(Debug, Clone, PartialEq)]
+pub struct NasConfigurationUpdateComplete {
+    // No mandatory or optional fields
+}
+
+impl NasConfigurationUpdateComplete {
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+
+impl Encode for NasConfigurationUpdateComplete {
+    fn encode(&self, _buffer: &mut BytesMut) -> Result<()> {
+        // No IEs to encode
+        Ok(())
+    }
+}
+
+impl Decode for NasConfigurationUpdateComplete {
+    fn decode(_buffer: &mut Bytes) -> Result<Self> {
+        // No IEs to decode
+        Ok(Self::new())
     }
 }
 
@@ -6684,11 +6750,14 @@ pub enum Nas5gmmMessage {
     RegistrationComplete(NasRegistrationComplete),
     RegistrationReject(NasRegistrationReject),
     DeregistrationRequestFromUe(NasDeregistrationRequestFromUe),
+    DeregistrationAcceptFromUe(NasDeregistrationAcceptFromUe),
     DeregistrationRequestToUe(NasDeregistrationRequestToUe),
+    DeregistrationAcceptToUe(NasDeregistrationAcceptToUe),
     ServiceRequest(NasServiceRequest),
     ServiceReject(NasServiceReject),
     ServiceAccept(NasServiceAccept),
     ConfigurationUpdateCommand(NasConfigurationUpdateCommand),
+    ConfigurationUpdateComplete(NasConfigurationUpdateComplete),
     AuthenticationRequest(NasAuthenticationRequest),
     AuthenticationResponse(NasAuthenticationResponse),
     AuthenticationReject(NasAuthenticationReject),
@@ -6715,11 +6784,14 @@ impl Nas5gmmMessage {
             Nas5gmmMessage::RegistrationComplete(_) => Nas5gmmMessageType::RegistrationComplete,
             Nas5gmmMessage::RegistrationReject(_) => Nas5gmmMessageType::RegistrationReject,
             Nas5gmmMessage::DeregistrationRequestFromUe(_) => Nas5gmmMessageType::DeregistrationRequestFromUe,
+            Nas5gmmMessage::DeregistrationAcceptFromUe(_) => Nas5gmmMessageType::DeregistrationAcceptFromUe,
             Nas5gmmMessage::DeregistrationRequestToUe(_) => Nas5gmmMessageType::DeregistrationRequestToUe,
+            Nas5gmmMessage::DeregistrationAcceptToUe(_) => Nas5gmmMessageType::DeregistrationAcceptToUe,
             Nas5gmmMessage::ServiceRequest(_) => Nas5gmmMessageType::ServiceRequest,
             Nas5gmmMessage::ServiceReject(_) => Nas5gmmMessageType::ServiceReject,
             Nas5gmmMessage::ServiceAccept(_) => Nas5gmmMessageType::ServiceAccept,
             Nas5gmmMessage::ConfigurationUpdateCommand(_) => Nas5gmmMessageType::ConfigurationUpdateCommand,
+            Nas5gmmMessage::ConfigurationUpdateComplete(_) => Nas5gmmMessageType::ConfigurationUpdateComplete,
             Nas5gmmMessage::AuthenticationRequest(_) => Nas5gmmMessageType::AuthenticationRequest,
             Nas5gmmMessage::AuthenticationResponse(_) => Nas5gmmMessageType::AuthenticationResponse,
             Nas5gmmMessage::AuthenticationReject(_) => Nas5gmmMessageType::AuthenticationReject,
@@ -6747,11 +6819,14 @@ impl Encode for Nas5gmmMessage {
             Nas5gmmMessage::RegistrationComplete(msg) => msg.encode(buffer),
             Nas5gmmMessage::RegistrationReject(msg) => msg.encode(buffer),
             Nas5gmmMessage::DeregistrationRequestFromUe(msg) => msg.encode(buffer),
+            Nas5gmmMessage::DeregistrationAcceptFromUe(msg) => msg.encode(buffer),
             Nas5gmmMessage::DeregistrationRequestToUe(msg) => msg.encode(buffer),
+            Nas5gmmMessage::DeregistrationAcceptToUe(msg) => msg.encode(buffer),
             Nas5gmmMessage::ServiceRequest(msg) => msg.encode(buffer),
             Nas5gmmMessage::ServiceReject(msg) => msg.encode(buffer),
             Nas5gmmMessage::ServiceAccept(msg) => msg.encode(buffer),
             Nas5gmmMessage::ConfigurationUpdateCommand(msg) => msg.encode(buffer),
+            Nas5gmmMessage::ConfigurationUpdateComplete(msg) => msg.encode(buffer),
             Nas5gmmMessage::AuthenticationRequest(msg) => msg.encode(buffer),
             Nas5gmmMessage::AuthenticationResponse(msg) => msg.encode(buffer),
             Nas5gmmMessage::AuthenticationReject(msg) => msg.encode(buffer),
@@ -6783,11 +6858,14 @@ impl TryFrom<(Nas5gmmMessageType, &mut Bytes)> for Nas5gmmMessage {
             Nas5gmmMessageType::RegistrationComplete => Ok(Nas5gmmMessage::RegistrationComplete(NasRegistrationComplete::decode(buffer)?)),
             Nas5gmmMessageType::RegistrationReject => Ok(Nas5gmmMessage::RegistrationReject(NasRegistrationReject::decode(buffer)?)),
             Nas5gmmMessageType::DeregistrationRequestFromUe => Ok(Nas5gmmMessage::DeregistrationRequestFromUe(NasDeregistrationRequestFromUe::decode(buffer)?)),
+            Nas5gmmMessageType::DeregistrationAcceptFromUe => Ok(Nas5gmmMessage::DeregistrationAcceptFromUe(NasDeregistrationAcceptFromUe::decode(buffer)?)),
             Nas5gmmMessageType::DeregistrationRequestToUe => Ok(Nas5gmmMessage::DeregistrationRequestToUe(NasDeregistrationRequestToUe::decode(buffer)?)),
+            Nas5gmmMessageType::DeregistrationAcceptToUe => Ok(Nas5gmmMessage::DeregistrationAcceptToUe(NasDeregistrationAcceptToUe::decode(buffer)?)),
             Nas5gmmMessageType::ServiceRequest => Ok(Nas5gmmMessage::ServiceRequest(NasServiceRequest::decode(buffer)?)),
             Nas5gmmMessageType::ServiceReject => Ok(Nas5gmmMessage::ServiceReject(NasServiceReject::decode(buffer)?)),
             Nas5gmmMessageType::ServiceAccept => Ok(Nas5gmmMessage::ServiceAccept(NasServiceAccept::decode(buffer)?)),
             Nas5gmmMessageType::ConfigurationUpdateCommand => Ok(Nas5gmmMessage::ConfigurationUpdateCommand(NasConfigurationUpdateCommand::decode(buffer)?)),
+            Nas5gmmMessageType::ConfigurationUpdateComplete => Ok(Nas5gmmMessage::ConfigurationUpdateComplete(NasConfigurationUpdateComplete::decode(buffer)?)),
             Nas5gmmMessageType::AuthenticationRequest => Ok(Nas5gmmMessage::AuthenticationRequest(NasAuthenticationRequest::decode(buffer)?)),
             Nas5gmmMessageType::AuthenticationResponse => Ok(Nas5gmmMessage::AuthenticationResponse(NasAuthenticationResponse::decode(buffer)?)),
             Nas5gmmMessageType::AuthenticationReject => Ok(Nas5gmmMessage::AuthenticationReject(NasAuthenticationReject::decode(buffer)?)),
@@ -6803,7 +6881,7 @@ impl TryFrom<(Nas5gmmMessageType, &mut Bytes)> for Nas5gmmMessage {
             Nas5gmmMessageType::NotificationResponse => Ok(Nas5gmmMessage::NotificationResponse(NasNotificationResponse::decode(buffer)?)),
             Nas5gmmMessageType::UlNasTransport => Ok(Nas5gmmMessage::UlNasTransport(NasUlNasTransport::decode(buffer)?)),
             Nas5gmmMessageType::DlNasTransport => Ok(Nas5gmmMessage::DlNasTransport(NasDlNasTransport::decode(buffer)?)),
-            Nas5gmmMessageType::DeregistrationAcceptFromUe | Nas5gmmMessageType::DeregistrationAcceptToUe | Nas5gmmMessageType::ConfigurationUpdateComplete => todo!()
+            
         }
     }
 }
@@ -7047,4 +7125,3 @@ pub fn decode_nas_5gs_message(data: &[u8]) -> Result<Nas5gsMessage> {
     let mut buffer = Bytes::copy_from_slice(data);
     Nas5gsMessage::decode(&mut buffer)
 }
-

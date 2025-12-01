@@ -119,8 +119,10 @@ mod tests {
     #[test]
     fn test_configuration_update_complete() {
         let payload = BASE64_STANDARD.decode("fgBV").unwrap();
+        let parsed_message = decode_nas_5gs_message(&payload).unwrap();
+        let encoded_message = encode_nas_5gs_message(&parsed_message).unwrap();
 
-        decode_nas_5gs_message(&payload).err().unwrap();
+        assert_eq!(payload, encoded_message);
     }
 
     #[test]
@@ -176,6 +178,28 @@ mod tests {
     #[test]
     fn test_deregistration_request() {
         let payload = BASE64_STANDARD.decode("fgBFCQAL8pn5BwIAQMAAAt8=").unwrap();
+
+        let parsed_message = decode_nas_5gs_message(&payload).unwrap();
+        let encoded_message = encode_nas_5gs_message(&parsed_message).unwrap();
+
+        assert_eq!(payload, encoded_message);
+    }
+
+    #[test]
+    fn test_deregistration_accept_from_ue() {
+        // 0x7E (5GMM), 0x00 (no sec), 0x46 (type 70)
+        let payload = BASE64_STANDARD.decode("fgBG").unwrap();
+
+        let parsed_message = decode_nas_5gs_message(&payload).unwrap();
+        let encoded_message = encode_nas_5gs_message(&parsed_message).unwrap();
+
+        assert_eq!(payload, encoded_message);
+    }
+
+    #[test]
+    fn test_deregistration_accept_to_ue() {
+        // 0x7E (5GMM), 0x00 (no sec), 0x48 (type 72)
+        let payload = BASE64_STANDARD.decode("fgBI").unwrap();
 
         let parsed_message = decode_nas_5gs_message(&payload).unwrap();
         let encoded_message = encode_nas_5gs_message(&parsed_message).unwrap();
