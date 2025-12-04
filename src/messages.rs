@@ -6544,7 +6544,9 @@ impl NasPduSessionReleaseCommand {
 
 impl Encode for NasPduSessionReleaseCommand {
     fn encode(&self, buffer: &mut BytesMut) -> Result<()> {
-        self.fgsm_cause.encode(buffer)?;
+        // 5GSM cause in PDU Session Release Command is format V (TS 24.501 8.3.14.1.1)
+        // Only the value octet shall be present (no IEI/length).
+        buffer.put_u8(self.fgsm_cause.value);
         if let Some(ref value) = self.back_off_timer_value {
             let mut ie = value.clone();
             ie.type_field = 0x37;
@@ -6581,7 +6583,13 @@ impl Encode for NasPduSessionReleaseCommand {
 
 impl Decode for NasPduSessionReleaseCommand {
     fn decode(buffer: &mut Bytes) -> Result<Self> {
-        let fgsm_cause = NasFGsmCause::decode(buffer)?;
+        // 5GSM cause in PDU Session Release Command is format V
+        if buffer.remaining() < 1 {
+            debug_assert!(false, "wanted 1");
+            return Err(NasError::BufferTooShort);
+        }
+        let value = buffer.get_u8();
+        let fgsm_cause = NasFGsmCause { type_field: 0, value };
 
         let mut message = Self::new(
             fgsm_cause,
@@ -6724,14 +6732,21 @@ impl NasFGsmStatus {
 
 impl Encode for NasFGsmStatus {
     fn encode(&self, buffer: &mut BytesMut) -> Result<()> {
-        self.fgsm_cause.encode(buffer)?;
+        // 5GSM cause in 5GSM STATUS is format V
+        buffer.put_u8(self.fgsm_cause.value);
         Ok(())
     }
 }
 
 impl Decode for NasFGsmStatus {
     fn decode(buffer: &mut Bytes) -> Result<Self> {
-        let fgsm_cause = NasFGsmCause::decode(buffer)?;
+        // 5GSM cause in 5GSM STATUS is format V
+        if buffer.remaining() < 1 {
+            debug_assert!(false, "wanted 1");
+            return Err(NasError::BufferTooShort);
+        }
+        let value = buffer.get_u8();
+        let fgsm_cause = NasFGsmCause { type_field: 0, value };
 
         let  message = Self::new(
             fgsm_cause,
