@@ -2191,6 +2191,7 @@ impl Decode for NasDeregistrationRequestToUe {
 #[derive(Debug, Clone, PartialEq)]
 pub struct NasServiceRequest {
     // Mandatory fields
+    pub service_type: NasServiceType,
     pub ngksi: NasKeySetIdentifier,
     pub fg_s_tmsi: NasFGsMobileIdentity,
 
@@ -2205,10 +2206,12 @@ pub struct NasServiceRequest {
 
 impl NasServiceRequest {
     pub fn new(
+        service_type: NasServiceType,
         ngksi: NasKeySetIdentifier,
         fg_s_tmsi: NasFGsMobileIdentity,
     ) -> Self {
         Self {
+            service_type,
             ngksi,
             fg_s_tmsi,
             uplink_data_status: None,
@@ -2253,7 +2256,9 @@ impl NasServiceRequest {
 
 impl Encode for NasServiceRequest {
     fn encode(&self, buffer: &mut BytesMut) -> Result<()> {
-        self.ngksi.encode(buffer)?;
+        // Service type (high nibble) + ngKSI (low nibble) share one octet.
+        let combined = ((self.service_type.value & 0x0F) << 4) | (self.ngksi.value & 0x0F);
+        buffer.put_u8(combined);
         self.fg_s_tmsi.encode(buffer)?;
         if let Some(ref value) = self.uplink_data_status {
             let mut ie = value.clone();
@@ -2291,10 +2296,17 @@ impl Encode for NasServiceRequest {
 
 impl Decode for NasServiceRequest {
     fn decode(buffer: &mut Bytes) -> Result<Self> {
-        let ngksi = NasKeySetIdentifier::decode(buffer)?;
+        if buffer.remaining() < 1 {
+            debug_assert!(false, "wanted 1");
+            return Err(NasError::BufferTooShort);
+        }
+        let combined = buffer.get_u8();
+        let service_type = NasServiceType::new((combined >> 4) & 0x0F);
+        let ngksi = NasKeySetIdentifier::new(combined & 0x0F);
         let fg_s_tmsi = NasFGsMobileIdentity::decode(buffer)?;
 
         let mut message = Self::new(
+            service_type,
             ngksi,
             fg_s_tmsi,
         );

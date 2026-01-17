@@ -2122,6 +2122,45 @@ impl Decode for NasKeySetIdentifier {
     }
 }
 
+/// 9.11.3.50 service type
+/// M V 1/2
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NasServiceType {
+    pub value: u8,
+}
+
+impl NasServiceType {
+    pub fn new(value: u8) -> Self {
+        Self {
+            value,
+        }
+    }
+}
+
+impl Encode for NasServiceType {
+    fn encode(&self, buffer: &mut BytesMut) -> Result<()> {
+        // Custom encoding for service type
+        // Format: V, Length: 1/2
+        buffer.put_u8(self.value);
+        Ok(())
+    }
+}
+
+impl Decode for NasServiceType {
+    fn decode(buffer: &mut Bytes) -> Result<Self> {
+        // Custom decoding for service type
+        // Format: V, Length: 1/2
+        if buffer.remaining() < 1 {
+            debug_assert!(false, "wanted 1");
+            return Err(NasError::BufferTooShort);
+        }
+        let value = buffer.get_u8();
+        Ok(Self {
+            value,
+        })
+    }
+}
+
 /// 9.11.3.33 message container
 /// O TLV-E 4-n
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -6681,4 +6720,3 @@ impl Decode for NasMaximumNumberOfSupportedPacketFilters {
         })
     }
 }
-
