@@ -5863,7 +5863,8 @@ impl NasPduSessionModificationReject {
 
 impl Encode for NasPduSessionModificationReject {
     fn encode(&self, buffer: &mut BytesMut) -> Result<()> {
-        self.fgsm_cause.encode(buffer)?;
+        // 5GSM cause in PDU Session Modification Reject is format V (single octet)
+        buffer.put_u8(self.fgsm_cause.value);
         if let Some(ref value) = self.back_off_timer_value {
             let mut ie = value.clone();
             ie.type_field = 0x37;
@@ -5890,7 +5891,13 @@ impl Encode for NasPduSessionModificationReject {
 
 impl Decode for NasPduSessionModificationReject {
     fn decode(buffer: &mut Bytes) -> Result<Self> {
-        let fgsm_cause = NasFGsmCause::decode(buffer)?;
+        // 5GSM cause in PDU Session Modification Reject is format V
+        if buffer.remaining() < 1 {
+            debug_assert!(false, "wanted 1");
+            return Err(NasError::BufferTooShort);
+        }
+        let value = buffer.get_u8();
+        let fgsm_cause = NasFGsmCause { type_field: 0, value };
 
         let mut message = Self::new(
             fgsm_cause,
